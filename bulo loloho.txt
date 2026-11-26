@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Digital Queue System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="topbar">
+        <button class="brand" type="button" data-view="patients" aria-label="Open patient directory">
+            <span class="brand-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M6 2h9v2H6zm-3 5h15v15H3zm8 3v3H8v3h3v3h3v-3h3v-3h-3V10z"/><circle cx="19" cy="4" r="3"/></svg>
+            </span>
+            <span class="brand-copy"><strong>Hospital</strong><strong>Health</strong><small>Hospital Digital Queue<br>System</small></span>
+        </button>
+
+        <nav class="main-nav" id="mainNav" aria-label="Hospital navigation">
+            <button type="button" data-view="reception"><span class="nav-icon">♟</span><span>Reception</span></button>
+            <button type="button" data-view="doctor"><span class="nav-icon">♡</span><span>Doctor</span></button>
+            <button type="button" data-view="laboratory"><span class="nav-icon">♜</span><span>Laboratory</span></button>
+            <button type="button" data-view="tv"><span class="nav-icon">▣</span><span>TV Screen</span></button>
+            <a href="reports.html" class="nav-link"><span class="nav-icon">▤</span><span>Medical<br>Report</span></a>
+            <button type="button" data-view="pharmacy"><span class="nav-icon">⚕</span><span>Pharmacy</span></button>
+            <button type="button" data-view="billing"><span class="nav-icon">▥</span><span>Billing</span></button>
+            <button class="active" type="button" data-view="patients"><span class="nav-icon">♙</span><span>Patients</span></button>
+            <button type="button" data-view="departments"><span class="nav-icon">▦</span><span>Departments</span></button>
+        </nav>
+
+        <div class="header-actions">
+            <button type="button" data-view="admin" class="admin-button"><span>♟</span> Admin</button>
+            <button type="button" id="logoutButton" class="logout-button"><span>↪</span> Logout</button>
+            <button type="button" class="menu-button" id="menuButton" aria-expanded="false" aria-controls="mainNav">☰</button>
+        </div>
+    </header>
+
+    <main>
+        <section id="patientsView" class="view active-view">
+            <div class="directory-card">
+                <div class="directory-heading">
+                    <div><h1>Patient Directory</h1><p>Registered patient records</p></div>
+                    <div class="directory-tools">
+                        <input id="patientSearch" type="search" placeholder="Search name or number" aria-label="Search patients">
+                        <button id="openPatientForm" class="icon-add" type="button" aria-label="Register patient">＋</button>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Number</th><th>Name</th><th>Age/Gender</th><th>Phone</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody id="patientRows"></tbody>
+                    </table>
+                    <p id="patientEmpty" class="empty-state">No matching patients.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="receptionView" class="view">
+            <div class="page-card">
+                <div class="page-heading"><div><p class="eyebrow">Front desk</p><h1>Reception</h1></div></div>
+                <form id="patientForm" class="patient-form">
+                    <input id="patientName" name="name" placeholder="Patient name" required>
+                    <input id="patientAge" name="age" type="number" min="0" max="130" placeholder="Age" required>
+                    <select id="patientGender" name="gender" required><option value="">Gender</option><option>Male</option><option>Female</option></select>
+                    <input id="patientPhone" name="phone" type="tel" placeholder="Phone number" required>
+                    <select id="patientDepartment" name="department"><option>General Medicine</option><option>Pediatrics</option><option>Cardiology</option><option>Orthopedics</option></select>
+                    <button type="submit" class="primary-button">Register &amp; Add to Queue</button>
+                </form>
+                <div class="notice" id="receptionStatus" role="status"></div>
+            </div>
+        </section>
+
+        <section id="doctorView" class="view">
+            <div class="page-card">
+                <div class="page-heading"><div><p class="eyebrow">Clinical desk</p><h1>Doctor Queue</h1></div><span id="doctorCount" class="count-badge">0 waiting</span></div>
+                <div id="doctorQueue" class="workflow-grid"></div>
+            </div>
+        </section>
+
+        <section id="laboratoryView" class="view">
+            <div class="page-card">
+                <div class="page-heading"><div><p class="eyebrow">Diagnostic center</p><h1>Laboratory</h1></div></div>
+                <div id="labQueue" class="workflow-grid"></div>
+            </div>
+        </section>
+
+        <section id="pharmacyView" class="view">
+            <div class="page-card">
+                <div class="page-heading"><div><p class="eyebrow">Dispensing</p><h1>Pharmacy</h1></div></div>
+                <div id="pharmacyQueue" class="workflow-grid"></div>
+            </div>
+        </section>
+
+        <section id="tvView" class="view">
+            <div class="page-card tv-card"><p class="eyebrow">Now serving</p><h1 id="tvPatient">No patient in queue</h1><div id="tvRoom">Reception desk</div></div>
+        </section>
+
+        <section id="reportsView" class="view">
+            <div class="page-card">
+                <div class="page-heading">
+                    <div><p class="eyebrow">Patient records</p><h1>Medical and Usage Report</h1></div>
+                    <div class="report-actions">
+                        <button type="button" id="exportReport" class="secondary-action">Export CSV</button>
+                        <button type="button" id="printReport" class="primary-button">Print Report</button>
+                    </div>
+                </div>
+                <div id="reportSummary" class="report-summary"></div>
+                <div class="report-table-wrap">
+                    <table class="report-table">
+                        <thead>
+                            <tr>
+                                <th>Number</th><th>Patient</th><th>Department</th><th>Lab</th>
+                                <th>Prescription</th><th>Billing</th><th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportTableBody"></tbody>
+                    </table>
+                </div>
+                <div id="reportsList" class="workflow-grid"></div>
+            </div>
+        </section>
+
+        <section id="billingView" class="view">
+            <div class="page-card"><div class="page-heading"><div><p class="eyebrow">Payments</p><h1>Billing</h1></div></div><div id="billingList" class="workflow-grid"></div></div>
+        </section>
+
+        <section id="departmentsView" class="view">
+            <div class="page-card"><div class="page-heading"><div><p class="eyebrow">Hospital units</p><h1>Departments</h1></div></div><div class="department-grid"><article><strong>General Medicine</strong><span>Doctors, consultation &amp; follow-up</span></article><article><strong>Laboratory</strong><span>Tests and diagnostic results</span></article><article><strong>Pharmacy</strong><span>Prescription dispensing</span></article><article><strong>Emergency</strong><span>Urgent care queue</span></article></div></div>
+        </section>
+
+        <section id="adminView" class="view">
+            <div class="page-card"><div class="page-heading"><div><p class="eyebrow">System</p><h1>Admin</h1></div></div><div class="admin-summary"><article><strong id="adminPatientCount">0</strong><span>Patients</span></article><article><strong id="adminLabCount">0</strong><span>Lab requests</span></article><article><strong id="adminPrescriptionCount">0</strong><span>Prescriptions</span></article></div></div>
+        </section>
+    </main>
+
+    <dialog id="workflowDialog">
+        <form id="workflowForm" method="dialog">
+            <div class="dialog-heading"><h2 id="workflowTitle">Update</h2><button type="button" id="closeDialog" aria-label="Close">×</button></div>
+            <input type="hidden" id="workflowPatientId">
+            <input type="hidden" id="workflowType">
+            <label id="workflowLabel" for="workflowText">Details</label>
+            <textarea id="workflowText" rows="5" required></textarea>
+            <button type="submit" class="primary-button">Send</button>
+        </form>
+    </dialog>
+
+    <script src="script.js"></script>
+</body>
+</html>
